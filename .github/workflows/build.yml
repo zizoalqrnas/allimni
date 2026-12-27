@@ -1,1 +1,87 @@
-x
+name: Build Allimni APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Set Arabic app name and notification permissions
+        run: |
+          sed -i 's|<string name="app_name">.*</string>|<string name="app_name">علّمني</string>|' android/app/src/main/res/values/strings.xml
+          sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">علّمني</string>|' android/app/src/main/res/values/strings.xml
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          perms = [
+              'android.permission.POST_NOTIFICATIONS',
+              'android.permission.SCHEDULE_EXACT_ALARM',
+              'android.permission.RECEIVE_BOOT_COMPLETED',
+          ]
+          insert = ''.join(f'    <uses-permission android:name="{x}" />\n' for x in perms if x not in s)
+          if insert:
+              s = s.replace('</manifest>', insert + '</manifest>')
+              p.write_text(s)
+          PY
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Verify app name and notifications plugin
+        run: |
+          grep -q "علّمني" android/app/src/main/res/values/strings.xml
+          npm ls @capacitor/local-notifications
+          grep -R "local-notifications" android/capacitor.settings.gradle android/app/capacitor.build.gradle
+          grep -q "android.permission.POST_NOTIFICATIONS" android/app/src/main/AndroidManifest.xml
+          grep -q "android.permission.SCHEDULE_EXACT_ALARM" android/app/src/main/AndroidManifest.xml
+          grep -q "android.permission.RECEIVE_BOOT_COMPLETED" android/app/src/main/AndroidManifest.xml
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: allimni-app-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk allimni.apk
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest allimni.apk --clobber
+          else
+            gh release create latest allimni.apk --title "تطبيق علّمني - أحدث نسخة" --notes "تنزيل مباشر لأحدث نسخة من تطبيق علّمني بدون فك ضغط."
+          fi
