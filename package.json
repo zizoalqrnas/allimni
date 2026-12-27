@@ -1,0 +1,14 @@
+{
+  "name": "allimni-app",
+  "version": "1.0.0",
+  "description": "علّمني - مدرّسك الذكي بالعربي",
+  "author": "zidanealqrnas",
+  "dependencies": {
+    "@capacitor/android": "latest",
+    "@capacitor/core": "latest",
+    "@capacitor/local-notifications": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}
