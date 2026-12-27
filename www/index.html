@@ -1,1 +1,744 @@
-x
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>علّمني</title>
+<style>
+:root{--navy:#0b2a5b;--navy2:#123a75;--orange:#ff7a1a;--orange2:#ff9a3d;--bg:#f7f8fb;--card:#fff;--text:#16233a;--muted:#6b7890;--line:#e6eaf2;--green:#159947}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--text)}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit;font-size:1rem}
+.wrap{max-width:560px;margin:0 auto;padding-bottom:92px}
+.hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:26px 22px 34px;border-radius:0 0 30px 30px}
+.logo{font-size:1.7rem;font-weight:900}
+.logo span{color:var(--orange2)}
+.tag{opacity:.85;font-size:.92rem;margin-top:2px}
+.hero h1{font-size:2.15rem;line-height:1.25;margin:26px 0 8px;font-weight:900}
+.hero p{opacity:.88;margin:0 0 20px;line-height:1.7}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:linear-gradient(90deg,var(--orange),var(--orange2));color:#fff;font-size:1.2rem;font-weight:800;padding:17px;border-radius:18px;box-shadow:0 10px 24px rgba(255,122,26,.35)}
+.bigbtn:active{transform:scale(.99)}
+.note{font-size:.85rem;opacity:.85;text-align:center;margin-top:10px}
+section{padding:20px 18px 0}
+h2{font-size:1.15rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:.9rem;color:var(--muted);margin:0 0 6px;font-weight:700}
+select,textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px;background:#fff;color:var(--text)}
+textarea{min-height:74px;resize:vertical;line-height:1.7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subjects{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.subj{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 6px;text-align:center;font-weight:800;font-size:1.02rem;color:var(--text)}
+.subj small{display:block;color:var(--muted);font-weight:600;font-size:.78rem;margin-top:4px}
+.subj .ic{font-size:1.5rem;display:block;margin-bottom:6px;color:var(--navy)}
+.subj.active{border-color:var(--orange);background:#fff6ef}
+.primary{width:100%;background:var(--navy);color:#fff;font-weight:800;font-size:1.1rem;padding:16px;border-radius:16px}
+.ghost{width:100%;background:#fff;border:1.5px solid var(--line);color:var(--navy);font-weight:800;padding:14px;border-radius:16px}
+#photoPreview{display:none;width:100%;border-radius:16px;margin-top:10px;border:1px solid var(--line)}
+.hint{color:var(--muted);font-size:.9rem;line-height:1.7}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.examples button{background:#eef3fb;color:var(--navy);border-radius:999px;padding:8px 14px;font-weight:700}
+.screen{display:none}.screen.on{display:block}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 0}
+.topbar .t{font-size:1.25rem;font-weight:900;color:var(--navy)}
+.back{background:#fff;border:1.5px solid var(--line);width:44px;height:44px;border-radius:50%;font-size:1.2rem;color:var(--navy)}
+.progress{height:6px;background:#e9edf5;border-radius:99px;margin:16px 18px 0;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .3s}
+.stepcount{color:var(--muted);font-size:.88rem;padding:8px 18px 0}
+.explain{padding:34px 24px 10px;text-align:center;min-height:46vh}
+.qtext{font-size:1.5rem;font-weight:800;color:var(--navy);line-height:1.6;word-break:break-word}
+.steptitle{color:var(--orange);font-weight:900;margin:30px 0 8px;font-size:1.05rem}
+.steptext{font-size:1.45rem;line-height:1.9;font-weight:700}
+.stepeq{font-size:1.9rem;font-weight:900;color:var(--navy);margin-top:16px;direction:ltr;unicode-bidi:embed}
+.stepeq .hl{color:var(--orange)}
+.actions{padding:10px 18px 0;display:grid;gap:10px}
+.voice{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff6ef;color:#c65300;font-weight:800;padding:14px;border-radius:16px;font-size:1.05rem}
+.voice .dot{background:var(--orange);color:#fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+.choices{display:grid;gap:10px;margin-top:14px}
+.choice{background:#fff;border:2px solid var(--line);border-radius:16px;padding:15px;font-size:1.2rem;font-weight:800;color:var(--navy)}
+.choice.right{border-color:var(--green);background:#eafaf0}
+.choice.wrong{border-color:#e05252;background:#fdf0f0}
+.feedback{font-weight:800;margin-top:12px;min-height:1.4em}
+.stars{font-size:1.6rem;letter-spacing:4px;color:#f5a623}
+.hist{border-bottom:1px solid var(--line);padding:12px 2px}
+.hist:last-child{border-bottom:none}
+.hist .q{font-weight:800}
+.hist .m{color:var(--muted);font-size:.85rem;margin-top:3px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stat b{display:block;font-size:1.6rem;color:var(--navy)}
+.stat span{color:var(--muted);font-size:.85rem}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;color:var(--muted);font-weight:700;font-size:.82rem;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 14px;border-radius:14px}
+nav button .ic{font-size:1.3rem}
+nav button.active{color:var(--navy);background:#eef3fb}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+body.dark{--bg:#0d1526;--card:#16233c;--text:#eef2fa;--muted:#9fb0c9;--line:#26365a}
+body.dark select,body.dark textarea,body.dark .subj,body.dark .ghost,body.dark .choice,body.dark nav,body.dark .back{background:var(--card);color:var(--text)}
+body.dark nav button.active{background:#1d2f52}
+.splash{position:fixed;inset:0;background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;transition:opacity .4s}
+.splash .lg{font-size:3.2rem;font-weight:900}.splash .lg span{color:var(--orange2)}
+.overlay{position:fixed;inset:0;background:rgba(6,18,40,.55);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.overlay.on{display:flex}
+.sheet{background:var(--card);color:var(--text);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.plan{border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px;background:var(--card)}
+.plan.hot{border-color:var(--orange);background:#fff6ef}
+body.dark .plan.hot{background:#2a2118}
+.plan .price{font-size:1.7rem;font-weight:900;color:var(--navy)}
+body.dark .plan .price{color:#fff}
+.plan ul{margin:10px 0;padding-inline-start:20px;line-height:2;color:var(--muted)}
+.badge{display:inline-block;background:var(--orange);color:#fff;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:800}
+.row{display:flex;gap:10px}.row>*{flex:1}
+input[type=text],input[type=password],input[type=number],input[type=time]{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px;background:var(--card);color:var(--text)}
+.switchrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.switchrow:last-child{border-bottom:none}
+.del{background:#fdf0f0;color:#c0392b;border-radius:10px;padding:6px 12px;font-weight:800}
+.fav{background:#fff6ef;color:#c65300;border-radius:10px;padding:6px 12px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><div class="lg">علّمني<span>.</span></div><div>تعلّم بسهولة، خطوة بخطوة</div><div style="margin-top:26px;opacity:.8;font-size:.9rem">إنشاء التطبيق بواسطة zidanealqrnas</div></div>
+<div class="overlay" id="onboard"><div class="sheet">
+<h2 style="font-size:1.5rem">أهلاً بك في علّمني 👋</h2>
+<p class="hint">خلّينا نجهّز التطبيق لك في ثواني.</p>
+<label>اسم الطالب</label><input type="text" id="obName" placeholder="مثال: أحمد">
+<div style="height:12px"></div>
+<div class="grid2"><div><label>الدولة</label><select id="obCountry"></select></div>
+<div><label>الصف</label><select id="obGrade"></select></div></div>
+<div style="height:12px"></div>
+<label>المادة المفضلة</label>
+<select id="obSubject"><option value="math">رياضيات</option><option value="arabic">عربي</option><option value="english">إنجليزي</option></select>
+<div style="height:16px"></div>
+<button class="bigbtn" onclick="finishOnboard()">ابدأ التعلّم ←</button>
+</div></div>
+<div class="wrap">
+
+<!-- الرئيسية -->
+<div class="screen on" id="screen-home">
+  <div class="hero">
+    <div class="logo">علّمني<span>.</span></div>
+    <div class="tag">تعلّم بسهولة، خطوة بخطوة</div>
+    <h1 id="greeting">إيش واجبك اليوم؟</h1>
+    <p>صوّر سؤالك أو اكتبه، ونشرحه لك خطوة واحدة واضحة في كل مرة.</p>
+    <button class="bigbtn" onclick="document.getElementById('photoInput').click()">📷 صوّر السؤال</button>
+    <div class="note">يدعم الصور والكتابة بخط اليد</div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" hidden onchange="onPhoto(this)">
+  </div>
+
+  <section>
+    <div class="card">
+      <div class="grid2">
+        <div><label>الدولة</label><select id="countrySel" onchange="savePrefs()"></select></div>
+        <div><label>الصف</label><select id="gradeSel" onchange="savePrefs()"></select></div>
+      </div>
+    </div>
+
+    <h2>اختر المادة</h2>
+    <div class="subjects">
+      <button class="subj active" id="subj-math" onclick="setSubject('math')"><span class="ic">÷×</span>رياضيات<small>أرقام ومسائل وخطوات</small></button>
+      <button class="subj" id="subj-arabic" onclick="setSubject('arabic')"><span class="ic">ع</span>عربي<small>قراءة ونحو وتعبير</small></button>
+      <button class="subj" id="subj-english" onclick="setSubject('english')"><span class="ic">En</span>إنجليزي<small>كلمات وقواعد ومحادثة</small></button>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <label id="qLabel">اكتب سؤال الرياضيات هنا</label>
+      <textarea id="questionInput" placeholder="مثال: ٧ × ٣ أو ٣س + ٥ = ٢٠"></textarea>
+      <img id="photoPreview" alt="صورة السؤال">
+      <p class="hint" id="photoHint" style="display:none">حفظنا صورتك في سجلّك 📸 اكتب السؤال أو الأرقام اللي فيها هنا، ونشرحه لك الآن خطوة خطوة.</p>
+      <div class="examples" id="examples"></div>
+      <div style="height:12px"></div>
+      <button class="primary" onclick="startExplain()">اشرح لي ←</button>
+      <div style="height:10px"></div>
+      <button class="ghost" onclick="startLesson()">أو جرّب درساً قصيراً جاهزاً</button>
+      <div style="height:10px"></div>
+      <div class="row"><button class="ghost" onclick="startQuiz()">📝 اختبار قصير</button>
+      <button class="ghost" onclick="show('plans')">⭐ الاشتراكات</button></div>
+      <p class="hint" id="planStatus" style="text-align:center;margin-top:12px"></p>
+    </div>
+  </section>
+</div>
+
+<!-- شرح الحل -->
+<div class="screen" id="screen-explain">
+  <div class="topbar">
+    <div class="t">شرح الحل</div>
+    <button class="back" onclick="goHome()" aria-label="رجوع">›</button>
+  </div>
+  <div class="progress"><i id="progBar" style="width:0%"></i></div>
+  <div class="stepcount" id="stepCount"></div>
+  <div class="explain">
+    <div class="qtext" id="exQuestion"></div>
+    <div class="steptitle" id="exStepTitle"></div>
+    <div class="steptext" id="exStepText"></div>
+    <div class="stepeq" id="exStepEq"></div>
+    <div class="choices" id="exChoices"></div>
+    <div class="feedback" id="exFeedback"></div>
+  </div>
+  <div class="actions">
+    <button class="voice" onclick="speakStep()"><span class="dot">🔊</span> اسمع الشرح</button>
+    <button class="primary" id="nextBtn" onclick="nextStep()">التالي ←</button>
+    <div class="row"><button class="ghost" onclick="toggleFav()">⭐ مفضلة</button>
+    <button class="ghost" onclick="shareExplain()">مشاركة الشرح</button></div>
+    <button class="ghost" onclick="restartExplain()">إعادة الشرح</button>
+  </div>
+</div>
+
+<!-- السجل -->
+<div class="screen" id="screen-history">
+  <div class="topbar"><div class="t">سجلّي</div></div>
+  <section><div class="card"><input type="text" id="histSearch" placeholder="ابحث في سجلّك..." oninput="renderHistory()"></div>
+<div class="card" id="historyList"></div></section>
+</div>
+
+<!-- التقدم -->
+<div class="screen" id="screen-progress">
+  <div class="topbar"><div class="t">تقدّمي</div></div>
+  <section>
+    <div class="card"><div class="stat">
+      <div><b id="stQuestions">0</b><span>سؤال</span></div>
+      <div><b id="stStars">0</b><span>نجمة ⭐</span></div>
+      <div><b id="stDays">0</b><span>سلسلة أيام 🔥</span></div>
+    </div></div>
+    <div class="card">
+      <h2>تقرير الأسبوع للأهل</h2>
+      <p class="hint" id="reportText"></p>
+      <div style="height:8px"></div>
+      <button class="primary" onclick="shareReport()">ابعث التقرير واتساب</button>
+      <div style="height:10px"></div>
+      <button class="ghost" onclick="copyReport()">انسخ التقرير</button>
+    </div>
+  </section>
+</div>
+
+<!-- الإعدادات -->
+<div class="screen" id="screen-settings">
+  <div class="topbar"><div class="t">الإعدادات</div></div>
+  <section>
+    <div class="card">
+      <div class="grid2">
+        <div><label>الدولة</label><select id="countrySel2" onchange="syncPrefs('country',this.value)"></select></div>
+        <div><label>الصف</label><select id="gradeSel2" onchange="syncPrefs('grade',this.value)"></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>المظهر والصوت</h2>
+      <label>المظهر</label>
+      <select id="themeSel" onchange="setSetting('theme',this.value)"><option value="auto">تلقائي</option><option value="light">فاتح</option><option value="dark">داكن</option></select>
+      <div style="height:12px"></div>
+      <label>حجم الخط</label>
+      <select id="fontSel" onchange="setSetting('fontScale',this.value)"><option value="0.95">صغير</option><option value="1">عادي</option><option value="1.12">كبير</option><option value="1.25">كبير جداً</option></select>
+      <div style="height:12px"></div>
+      <label>أسلوب الشرح</label>
+      <select id="langSel" onchange="setSetting('langStyle',this.value)"><option value="simple">عربي مبسط</option><option value="formal">عربي فصيح</option></select>
+      <div class="switchrow"><span>النطق الصوتي</span><input type="checkbox" id="voiceOn" onchange="setSetting('voiceOn',this.checked)"></div>
+      <label>سرعة الصوت</label>
+      <select id="voiceRate" onchange="setSetting('voiceRate',this.value)"><option value="0.8">بطيئة</option><option value="0.92">عادية</option><option value="1.1">سريعة</option></select>
+    </div>
+    <div class="card">
+      <h2>تذكير المذاكرة اليومي</h2>
+      <label>وقت التذكير</label><input type="time" id="remindTime" value="17:00">
+      <div style="height:12px"></div>
+      <div class="row"><button class="primary" onclick="scheduleReminder()">فعّل التذكير</button>
+      <button class="ghost" onclick="testReminder()">اختبار</button></div>
+      <p class="hint" id="remindStatus"></p>
+    </div>
+    <div class="card">
+      <h2>الاشتراك والبيانات</h2>
+      <button class="primary" onclick="show('plans')">خطط الاشتراك ⭐</button>
+      <div style="height:10px"></div>
+      <div class="row"><button class="ghost" onclick="exportBackup()">تصدير نسخة احتياطية</button>
+      <button class="ghost" onclick="document.getElementById('importFile').click()">استيراد نسخة</button></div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importBackup(this)">
+      <div style="height:12px"></div>
+      <label>رقم سري لتقرير الأهل (اختياري)</label>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="اتركه فارغاً لإلغائه" onchange="setSetting('pin',this.value)">
+      <div style="height:12px"></div>
+      <button class="ghost" onclick="resetProgress()">إعادة تعيين التقدم</button>
+    </div>
+    <div class="card">
+      <h2>علّمني والمطوّر</h2>
+      <div class="row"><button class="ghost" onclick="shareApp()">مشاركة التطبيق</button>
+      <button class="ghost" onclick="rateApp()">قيّم التطبيق ⭐</button></div>
+      <div style="height:10px"></div>
+      <button class="ghost" onclick="contactDev()">تواصل واتساب مع المطوّر</button>
+      <div style="height:10px"></div>
+      <button class="ghost" onclick="show('about')">حول / الخصوصية / الشروط</button>
+    </div>
+    <div class="card">
+      <h2>حول علّمني</h2>
+      <p class="hint">مدرّسك الذكي بالعربي: صوّر سؤالك أو اكتبه، ونشرحه خطوة بخطوة بالصوت والنص. يعمل بدون نت، وبياناتك محفوظة في جوالك فقط.</p>
+      <p class="hint"><b>إنشاء التطبيق بواسطة zidanealqrnas</b></p>
+    </div>
+  </section>
+</div>
+
+<div class="screen" id="screen-plans">
+  <div class="topbar"><div class="t">خطط الاشتراك ⭐</div><button class="back" onclick="goHome()">›</button></div>
+  <section>
+    <p class="hint" id="planStatus2"></p>
+    <div id="plansList"></div>
+    <div class="card">
+      <h2>عندك كود تفعيل؟</h2>
+      <input type="text" id="codeInput" placeholder="اكتب كود التفعيل">
+      <div style="height:10px"></div>
+      <button class="primary" onclick="activateCode()">فعّل الكود</button>
+      <p class="hint">الدفع الإلكتروني يُفعَّل قريباً. حالياً الاشتراك يدوي عبر واتساب المطوّر، ويصلك كود تفعيل.</p>
+    </div>
+  </section>
+</div>
+
+<div class="screen" id="screen-quiz">
+  <div class="topbar"><div class="t">اختبار قصير 📝</div><button class="back" onclick="goHome()">›</button></div>
+  <div class="progress"><i id="quizBar" style="width:0%"></i></div>
+  <div class="explain">
+    <div class="qtext" id="quizQ"></div>
+    <div class="choices" id="quizChoices"></div>
+    <div class="feedback" id="quizFeedback"></div>
+  </div>
+  <div class="actions"><button class="primary" id="quizNext" onclick="nextQuiz()">التالي ←</button></div>
+</div>
+
+<div class="screen" id="screen-about">
+  <div class="topbar"><div class="t">حول / الخصوصية / الشروط</div><button class="back" onclick="show('settings')">›</button></div>
+  <section>
+    <div class="card"><h2>حول علّمني</h2><p class="hint">مدرّسك الذكي بالعربي لكل الدول العربية، يبدأ باليمن. صوّر سؤال الواجب أو اكتبه، ونشرحه خطوة بخطوة بالصوت والنص.</p><p class="hint"><b>إنشاء التطبيق بواسطة zidanealqrnas</b></p></div>
+    <div class="card"><h2>الخصوصية</h2><p class="hint">بياناتك (اسمك وتقدمك وسجلّك وصور أسئلتك) محفوظة في جوالك فقط، ولا تُرسل لأي خادم في هذه النسخة. النسخة الاحتياطية ملف عندك أنت تتحكم فيه.</p></div>
+    <div class="card"><h2>الشروط</h2><p class="hint">التطبيق أداة مساعدة للتعلم، والشرح خطوة بخطوة ليفهم الطالب لا ليغش. الاشتراكات تُفعَّل بكود بعد التواصل مع المطوّر حتى يتوفر الدفع الإلكتروني. قد تختلف المناهج بين الدول والصفوف، ونطوّر المحتوى باستمرار.</p></div>
+  </section>
+</div>
+
+</div>
+
+<nav>
+  <button id="nav-home" class="active" onclick="show('home')"><span class="ic">🏠</span>الرئيسية</button>
+  <button id="nav-history" onclick="show('history')"><span class="ic">🕘</span>سجلّي</button>
+  <button id="nav-progress" onclick="show('progress')"><span class="ic">📈</span>تقدّمي</button>
+  <button id="nav-settings" onclick="show('settings')"><span class="ic">⚙️</span>الإعدادات</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const COUNTRIES=["اليمن","السعودية","الإمارات","قطر","الكويت","البحرين","عُمان","الأردن","فلسطين","لبنان","سوريا","العراق","مصر","ليبيا","تونس","الجزائر","المغرب","موريتانيا","السودان","الصومال","جيبوتي","جزر القمر"];
+const SUBJECTS={math:"رياضيات",arabic:"عربي",english:"إنجليزي"};
+const DEV_WHATSAPP="967730565197";
+const FREE_DAILY=5;
+// الأسعار قابلة للتعديل من هنا فقط
+const PLANS=[
+ {id:"free",name:"مجاني",price:"٠",per:"دائماً",features:["٥ أسئلة شرح يومياً","رياضيات وعربي وإنجليزي","اختبار قصير يومياً","سجل وتقدم ونجوم"]},
+ {id:"monthly",name:"شهري",price:"٢$",per:"/ شهر",hot:true,features:["أسئلة شرح بلا حد يومي","دروس واختبارات مميزة","تقرير أهل أسبوعي كامل","بدون إعلانات"]},
+ {id:"yearly",name:"سنوي",price:"١٥$",per:"/ سنة",features:["كل مزايا الشهري","وفّر أكثر من ٣٥٪","أولوية في الميزات الجديدة"]},
+ {id:"family",name:"عائلي",price:"٢٥$",per:"/ سنة",features:["حتى ٤ أبناء","تقارير منفصلة لكل ابن","كل مزايا السنوي"]}
+];
+const ACTIVATION_CODES={"ALLIMNI2026":365,"ZIZO30":30}; // كود: عدد أيام التفعيل
+let state=load("allimni_state",{country:"اليمن",grade:"5",subject:"math",stars:0,history:[],days:{},name:"",onboarded:false,theme:"auto",fontScale:"1",voiceOn:true,voiceRate:"0.92",langStyle:"simple",plan:"free",trialStart:0,premiumUntil:0,daily:{},favorites:[],pin:""});
+let current=null, stepIdx=0, photoData="";
+
+function load(k,d){try{const v=localStorage.getItem(k);return v?Object.assign({},d,JSON.parse(v)):d}catch(e){return d}}
+function save(){try{localStorage.setItem("allimni_state",JSON.stringify(state))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function fillSelects(){
+  const co=COUNTRIES.map(c=>`<option ${c===state.country?"selected":""}>${c}</option>`).join("");
+  const gr=Array.from({length:12},(_,i)=>i+1).map(g=>`<option value="${g}" ${String(g)===String(state.grade)?"selected":""}>الصف ${g}</option>`).join("");
+  $("countrySel").innerHTML=co;$("countrySel2").innerHTML=co;
+  $("gradeSel").innerHTML=gr;$("gradeSel2").innerHTML=gr;
+}
+function savePrefs(){state.country=$("countrySel").value;state.grade=$("gradeSel").value;save();fillSelects()}
+function syncPrefs(k,v){state[k]=v;save();fillSelects()}
+
+function setSubject(s){
+  state.subject=s;save();
+  ["math","arabic","english"].forEach(x=>$("subj-"+x).classList.toggle("active",x===s));
+  const labels={math:"اكتب سؤال الرياضيات هنا",arabic:"اكتب كلمة أو جملة تريد شرحها",english:"اكتب كلمة إنجليزية تريد معناها"};
+  const ph={math:"مثال: ٧ × ٣ أو ٣س + ٥ = ٢٠",arabic:"مثال: ما جمع كلمة كتاب؟",english:"مثال: apple"};
+  $("qLabel").textContent=labels[s];$("questionInput").placeholder=ph[s];
+  const ex={math:["٧ × ٣","٣٦ ÷ ٦","٣س + ٥ = ٢٠","١٥ + ٨","٤٢ - ١٧"],
+            arabic:["ما جمع كلمة كتاب؟","ما ضد كلمة كبير؟"],
+            english:["apple","book","school"]}[s];
+  $("examples").innerHTML=ex.map(e=>`<button onclick="useExample('${e}')">${e}</button>`).join("");
+}
+function useExample(e){$("questionInput").value=e;startExplain()}
+
+function show(name){
+  ["home","explain","history","progress","settings","plans","quiz","about"].forEach(x=>$("screen-"+x).classList.toggle("on",x===name));
+  ["home","history","progress","settings"].forEach(x=>$("nav-"+x).classList.toggle("active",x===name));
+  if(name==="history")renderHistory();
+  if(name==="progress")renderProgress();
+  if(name==="plans")renderPlans();
+  window.scrollTo(0,0);
+}
+function goHome(){show("home")}
+
+function onPhoto(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{photoData=r.result;const img=$("photoPreview");img.src=photoData;img.style.display="block";$("photoHint").style.display="block";$("questionInput").focus();toast("حفظنا الصورة، اكتب السؤال لنشرحه الآن")};
+  r.readAsDataURL(f);
+}
+
+/* ---------- محرك شرح الرياضيات المحلي ---------- */
+function normalize(s){
+  return String(s)
+    .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/×|✕|\*/g,"x").replace(/÷/g,"/").replace(/−|–/g,"-")
+    .replace(/س/g,"x").replace(/\s+/g,"").replace(/,/g,".").toLowerCase();
+}
+function fmt(n){return Number.isInteger(n)?String(n):String(Math.round(n*100)/100)}
+function arNum(n){return fmt(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]).replace("-","-")}
+
+function explainMath(raw){
+  const s=normalize(raw);
+  // معادلة خطية: ax+b=c أو ax-b=c أو x+b=c أو ax=c أو x=c
+  let m=s.match(/^(-?\d*\.?\d*)x(?:([+-])(\d+\.?\d*))?=(-?\d+\.?\d*)$/);
+  if(m){
+    let a=m[1]===""||m[1]==="-"?(m[1]==="-"?-1:1):parseFloat(m[1]);
+    let b=m[2]?parseFloat(m[3])*(m[2]==="-"?-1:1):0;
+    let c=parseFloat(m[4]);
+    if(a===0)return null;
+    const steps=[];
+    steps.push({t:"نفهم السؤال",x:`عندنا معادلة، وهدفنا نعرف قيمة س وحدها.`,eq:`${fmt(a)}x ${b?((b>0?"+ ":"- ")+fmt(Math.abs(b))):""} = ${fmt(c)}`});
+    let rhs=c;
+    if(b!==0){
+      rhs=c-b;
+      steps.push({t:"نتخلص من العدد جنب س",x:b>0?`نطرح ${arNum(b)} من الطرفين حتى تبقى س وحدها.`:`نجمع ${arNum(-b)} على الطرفين حتى تبقى س وحدها.`,eq:`${fmt(a)}x = ${fmt(rhs)}`});
+    }
+    let ans=rhs/a;
+    if(a!==1)steps.push({t:"نقسم على معامل س",x:`نقسم الطرفين على ${arNum(a)} لنحصل على قيمة س.`,eq:`x = ${fmt(rhs)} ÷ ${fmt(a)} = <span class="hl">${fmt(ans)}</span>`});
+    steps.push({t:"نتحقق",x:`نعوّض س = ${arNum(ans)} في المعادلة الأصلية ونتأكد أن الطرفين متساويان.`,eq:`${fmt(a)} × ${fmt(ans)} ${b?((b>0?"+ ":"- ")+fmt(Math.abs(b))):""} = ${fmt(c)} ✓`});
+    return{question:raw,steps,answer:ans,check:makeCheck(ans)};
+  }
+  // عملية واحدة: a op b
+  m=s.match(/^(-?\d+\.?\d*)([+\-x\/])(-?\d+\.?\d*)=?$/);
+  if(m){
+    const a=parseFloat(m[1]),op=m[2],b=parseFloat(m[3]);
+    const steps=[];let ans;
+    if(op==="+"){ans=a+b;
+      steps.push({t:"نفهم السؤال",x:`نجمع ${arNum(a)} مع ${arNum(b)}.`,eq:`${fmt(a)} + ${fmt(b)} = ?`});
+      if(b>=10){const tens=Math.floor(b/10)*10,ones=b-tens;
+        steps.push({t:"نفكك العدد الثاني",x:`نفكك ${arNum(b)} إلى ${arNum(tens)} و ${arNum(ones)} ليسهل الجمع.`,eq:`${fmt(a)} + ${fmt(tens)} = ${fmt(a+tens)}`});
+        steps.push({t:"نكمل الجمع",x:`ثم نضيف ${arNum(ones)}.`,eq:`${fmt(a+tens)} + ${fmt(ones)} = <span class="hl">${fmt(ans)}</span>`});
+      }else steps.push({t:"نعدّ للأمام",x:`نبدأ من ${arNum(a)} ونعدّ ${arNum(b)} خطوات للأمام.`,eq:`${fmt(a)} + ${fmt(b)} = <span class="hl">${fmt(ans)}</span>`});
+    }else if(op==="-"){ans=a-b;
+      steps.push({t:"نفهم السؤال",x:`نطرح ${arNum(b)} من ${arNum(a)}.`,eq:`${fmt(a)} - ${fmt(b)} = ?`});
+      if(b>=10){const tens=Math.floor(b/10)*10,ones=b-tens;
+        steps.push({t:"نفكك العدد الثاني",x:`نفكك ${arNum(b)} إلى ${arNum(tens)} و ${arNum(ones)}.`,eq:`${fmt(a)} - ${fmt(tens)} = ${fmt(a-tens)}`});
+        steps.push({t:"نكمل الطرح",x:`ثم نطرح ${arNum(ones)}.`,eq:`${fmt(a-tens)} - ${fmt(ones)} = <span class="hl">${fmt(ans)}</span>`});
+      }else steps.push({t:"نعدّ للخلف",x:`نبدأ من ${arNum(a)} ونعدّ ${arNum(b)} خطوات للخلف.`,eq:`${fmt(a)} - ${fmt(b)} = <span class="hl">${fmt(ans)}</span>`});
+      steps.push({t:"نتحقق",x:`نجمع الناتج مع ${arNum(b)}، لازم يرجع لنا ${arNum(a)}.`,eq:`${fmt(ans)} + ${fmt(b)} = ${fmt(a)} ✓`});
+    }else if(op==="x"){ans=a*b;
+      steps.push({t:"نفهم السؤال",x:`${arNum(a)} × ${arNum(b)} تعني جمع العدد ${arNum(a)} عدد ${arNum(b)} مرات.`,eq:`${fmt(a)} × ${fmt(b)} = ?`});
+      if(Number.isInteger(b)&&b>=2&&b<=10){
+        const parts=Array.from({length:b},()=>fmt(a)).join(" + ");
+        steps.push({t:"نجمع بالتكرار",x:`نجمع ${arNum(a)} على نفسه ${arNum(b)} مرات.`,eq:`${parts} = <span class="hl">${fmt(ans)}</span>`});
+      }else if(Number.isInteger(b)&&b>10){
+        const tens=Math.floor(b/10)*10,ones=b-tens;
+        steps.push({t:"نفكك العدد الثاني",x:`نفكك ${arNum(b)} إلى ${arNum(tens)} و ${arNum(ones)} ونضرب كل جزء وحده.`,eq:`${fmt(a)} × ${fmt(tens)} = ${fmt(a*tens)} ، ${fmt(a)} × ${fmt(ones)} = ${fmt(a*ones)}`});
+        steps.push({t:"نجمع الجزأين",x:`نجمع النتيجتين معاً.`,eq:`${fmt(a*tens)} + ${fmt(a*ones)} = <span class="hl">${fmt(ans)}</span>`});
+      }else steps.push({t:"نحسب",x:`نضرب العددين معاً.`,eq:`${fmt(a)} × ${fmt(b)} = <span class="hl">${fmt(ans)}</span>`});
+    }else{ // قسمة
+      if(b===0)return{question:raw,steps:[{t:"انتبه",x:"لا يمكن القسمة على صفر، لأننا لا نستطيع تقسيم شيء على لا شيء.",eq:`${fmt(a)} ÷ 0 = غير ممكن`}],answer:null,check:null};
+      ans=a/b;
+      steps.push({t:"نفهم السؤال",x:`نقسم ${arNum(a)} على ${arNum(b)}: كم مرة العدد ${arNum(b)} موجود في ${arNum(a)}؟`,eq:`${fmt(a)} ÷ ${fmt(b)} = ?`});
+      if(Number.isInteger(ans))steps.push({t:"نفكر بالضرب العكسي",x:`نسأل: ما العدد الذي إذا ضربناه في ${arNum(b)} أعطانا ${arNum(a)}؟`,eq:`${fmt(b)} × ${fmt(ans)} = ${fmt(a)}`});
+      steps.push({t:"الناتج",x:`إذن ناتج القسمة هو ${arNum(ans)}.`,eq:`${fmt(a)} ÷ ${fmt(b)} = <span class="hl">${fmt(ans)}</span>`});
+    }
+    return{question:raw,steps,answer:ans,check:makeCheck(ans)};
+  }
+  return null;
+}
+function makeCheck(ans){
+  if(ans===null||ans===undefined||!isFinite(ans))return null;
+  const opts=new Set([ans]);
+  [ans+1,ans-1,ans+2,ans*2].forEach(v=>{if(opts.size<3&&v!==ans)opts.add(v)});
+  const arr=[...opts].sort(()=>Math.random()-0.5);
+  return{q:"تأكدنا؟ ما الناتج الصحيح؟",options:arr,answer:ans};
+}
+
+/* ---------- دروس جاهزة وقواميس صغيرة ---------- */
+const LESSONS={
+  arabic:{question:"درس عربي: جمع التكسير",steps:[
+    {t:"ما جمع التكسير؟",x:"هو جمع تتغير فيه صورة المفرد، مثل: كتاب ← كُتُب.",eq:"كتاب ← كُتُب"},
+    {t:"أمثلة أخرى",x:"قلم ← أقلام، وباب ← أبواب، ورجل ← رجال.",eq:"قلم ← أقلام"},
+    {t:"جرّب بنفسك",x:"ما جمع كلمة «طالب»؟ الجواب: طُلّاب.",eq:"طالب ← طُلّاب ✓"}],
+    check:{q:"ما جمع كلمة «قلم»؟",options:["أقلام","قلمون","قلمات"],answer:"أقلام"}},
+  english:{question:"English lesson: I am / You are",steps:[
+    {t:"القاعدة",x:"نقول I am مع أنا، و You are مع أنتَ أو أنتِ.",eq:"I am a student"},
+    {t:"مثال ثانٍ",x:"ونقول He is للولد، و She is للبنت.",eq:"She is my friend"},
+    {t:"جرّب بنفسك",x:"أكمل: ___ am happy. الجواب: I.",eq:"I am happy ✓"}],
+    check:{q:"أكمل: ___ is my teacher (للبنت)",options:["She","I","You"],answer:"She"}},
+  math:{question:"درس رياضيات: جدول الضرب في ٧",steps:[
+    {t:"الفكرة",x:"الضرب في ٧ يعني جمع العدد ٧ مرات متكررة.",eq:"٧ × ٣ = ٧ + ٧ + ٧"},
+    {t:"نحسب",x:"٧ + ٧ = ١٤، ثم ١٤ + ٧ = ٢١.",eq:"٧ × ٣ = ٢١"},
+    {t:"حيلة سريعة",x:"إذا نسيت ٧ × ٨، تذكّر: ٥٦ = ٧ × ٨، الأرقام ٥٦٧٨ بالترتيب!",eq:"٧ × ٨ = ٥٦ ✓"}],
+    check:{q:"ما ناتج ٧ × ٤؟",options:[28,24,32],answer:28}}
+};
+const AR_DICT={"كتاب":"جمعها كُتُب، وهو ما نقرأ فيه الدروس والقصص.","قلم":"جمعها أقلام، نكتب به في الدفتر.","كبير":"ضدها صغير، وجمعها كبار.","صغير":"ضدها كبير، وجمعها صغار.","مدرسة":"جمعها مدارس، وهي مكان التعلم.","طالب":"جمعها طُلّاب، وهو من يتعلم في المدرسة.","شمس":"جمعها شموس، وهي مصدر الضوء والحرارة نهاراً.","قمر":"جمعها أقمار، نراه مضيئاً في الليل."};
+const EN_DICT={apple:"تفاحة 🍎",book:"كتاب 📖",school:"مدرسة 🏫",water:"ماء 💧",friend:"صديق",teacher:"معلم / معلمة",cat:"قطة 🐱",dog:"كلب 🐶",house:"بيت 🏠",sun:"شمس ☀️",moon:"قمر 🌙",happy:"سعيد 😊"};
+
+function explainWord(raw){
+  const w=raw.trim();
+  if(state.subject==="arabic"){
+    for(const k in AR_DICT)if(w.includes(k))
+      return{question:raw,steps:[{t:"معنى الكلمة",x:AR_DICT[k],eq:k},{t:"في جملة",x:`ضع كلمة «${k}» في جملة من عندك، وكررها بصوت عالٍ ثلاث مرات لتثبت في ذاكرتك.`,eq:""}],answer:null,check:null};
+    return{question:raw,steps:[{t:"قريباً",x:"هذا السؤال يحتاج شرحاً أوسع، جرّب درساً جاهزاً الآن أو اسأل عن كلمة واحدة مثل: كتاب، قلم، مدرسة.",eq:""}],answer:null,check:null};
+  }
+  if(state.subject==="english"){
+    const key=w.toLowerCase().replace(/[^a-z ]/g,"").trim();
+    if(EN_DICT[key])return{question:raw,steps:[
+      {t:"المعنى",x:`كلمة ${key} معناها: ${EN_DICT[key]}`,eq:key},
+      {t:"في جملة",x:`جرّب تقول بصوت عالٍ: I see a ${key}. وكررها ثلاث مرات.`,eq:`I see a ${key}.`}],
+      answer:null,check:null};
+    return{question:raw,steps:[{t:"قريباً",x:"هذه الكلمة ليست في قاموسنا الصغير بعد. جرّب: apple, book, school, water, friend.",eq:""}],answer:null,check:null};
+  }
+  return null;
+}
+
+/* ---------- تشغيل الشرح ---------- */
+function isPremium(){return Date.now()<state.premiumUntil||(state.trialStart&&Date.now()-state.trialStart<7*864e5)}
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function startExplain(){
+  const raw=$("questionInput").value.trim();
+  if(raw&&!isPremium()&&(state.daily[todayKey()]||0)>=FREE_DAILY){toast("خلصت أسئلتك المجانية اليوم (٥). جرّب التجربة المجانية أو الاشتراك ⭐");show("plans");return}
+  if(!raw){toast(photoData?"اكتب السؤال أو الأرقام اللي في الصورة لنشرحه الآن":"اكتب سؤالك أولاً أو صوّره");$("questionInput").focus();return}
+  let res=null;
+  if(state.subject==="math"){
+    res=explainMath(raw);
+    if(!res){toast("اكتب العملية بأرقام مثل: ٧ × ٣ أو ٣س + ٥ = ٢٠");return}
+  }else res=explainWord(raw);
+  begin(res,raw);
+}
+function startLesson(){const l=LESSONS[state.subject];begin({question:l.question,steps:l.steps,answer:null,check:l.check},l.question)}
+function begin(res,raw){
+  current=res;stepIdx=0;
+  const today=new Date().toISOString().slice(0,10);
+  state.days[today]=(state.days[today]||0)+1;
+  state.daily[today]=(state.daily[today]||0)+1;
+  state.history.unshift({q:raw,subject:state.subject,date:today,photo:photoData?1:0});
+  state.history=state.history.slice(0,100);save();
+  show("explain");renderStep();
+}
+function renderStep(){
+  const total=current.steps.length+(current.check?1:0);
+  $("exQuestion").textContent=current.question;
+  $("progBar").style.width=((stepIdx+1)/total*100)+"%";
+  $("stepCount").textContent=`خطوة ${arNum(stepIdx+1)} من ${arNum(total)}`;
+  $("exChoices").innerHTML="";$("exFeedback").textContent="";
+  if(stepIdx<current.steps.length){
+    const st=current.steps[stepIdx];
+    $("exStepTitle").textContent=st.t;
+    $("exStepText").textContent=st.x;
+    $("exStepEq").innerHTML=st.eq||"";
+    $("nextBtn").textContent=stepIdx===current.steps.length-1&&!current.check?"أنهيت ✓":"التالي ←";
+  }else if(current.check){
+    $("exStepTitle").textContent="تأكد أنك فهمت";
+    $("exStepText").textContent=current.check.q;
+    $("exStepEq").innerHTML="";
+    $("exChoices").innerHTML=current.check.options.map(o=>
+      `<button class="choice" onclick="answerCheck(this,'${String(o).replace(/'/g,"\\'")}')">${esc(typeof o==="number"?arNum(o):o)}</button>`).join("");
+    $("nextBtn").textContent="أنهيت ✓";
+  }
+}
+function answerCheck(btn,val){
+  const right=String(current.check.answer)===String(val);
+  btn.classList.add(right?"right":"wrong");
+  if(right){state.stars+=1;save();$("exFeedback").innerHTML='<span class="stars">⭐</span> أحسنت! إجابة صحيحة، كسبت نجمة.'}
+  else $("exFeedback").textContent="قريب! راجع الخطوات وحاول مرة ثانية.";
+}
+function nextStep(){
+  const total=current.steps.length+(current.check?1:0);
+  if(stepIdx<total-1){stepIdx++;renderStep()}
+  else{state.stars+=1;save();toast("أحسنت! أنهيت الشرح وكسبت نجمة ⭐");goHome()}
+}
+function restartExplain(){stepIdx=0;renderStep()}
+function speakStep(){
+  if(!state.voiceOn){toast("النطق متوقف من الإعدادات");return}
+  if(!("speechSynthesis" in window)){toast("النطق غير متاح في هذا الجهاز");return}
+  speechSynthesis.cancel();
+  const st=current.steps[Math.min(stepIdx,current.steps.length-1)];
+  const u=new SpeechSynthesisUtterance(st.t+". "+st.x);
+  u.lang="ar-SA";u.rate=parseFloat(state.voiceRate)||0.92;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- السجل والتقرير ---------- */
+function renderHistory(){
+  const q=($("histSearch")?$("histSearch").value:"").trim();
+  const list=state.history.map((h,i)=>({...h,i})).filter(h=>!q||h.q.includes(q));
+  $("historyList").innerHTML=list.length?list.map(h=>
+    `<div class="hist"><div class="q">${esc(h.q)} ${h.photo?"📸":""} ${state.favorites.includes(h.q)?"⭐":""}</div>
+     <div class="m">${SUBJECTS[h.subject]||""} • ${h.date}</div>
+     <div style="margin-top:8px;display:flex;gap:8px"><button class="fav" onclick="favFromHistory(${h.i})">⭐ مفضلة</button>
+     <button class="del" onclick="deleteHistory(${h.i})">حذف</button></div></div>`).join("")
+    :'<p class="hint">لا أسئلة هنا بعد. اسأل أول سؤال من الرئيسية.</p>';
+}
+function deleteHistory(i){state.history.splice(i,1);save();renderHistory();toast("حذفنا السؤال من سجلّك")}
+function favFromHistory(i){const q=state.history[i].q;toggleFavQ(q);renderHistory()}
+function toggleFavQ(q){const i=state.favorites.indexOf(q);if(i>=0){state.favorites.splice(i,1);toast("أزلناه من المفضلة")}else{state.favorites.push(q);toast("أضفناه للمفضلة ⭐")}save()}
+function toggleFav(){if(current)toggleFavQ(current.question)}
+function shareExplain(){
+  if(!current)return;
+  const txt="شرح من تطبيق علّمني 📚\nالسؤال: "+current.question+"\n"+current.steps.map((st,i)=>(i+1)+". "+st.x).join("\n");
+  window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
+}
+function weekStats(){
+  const now=Date.now();let q=0,days=0;
+  state.history.forEach(h=>{if(now-new Date(h.date).getTime()<7*864e5)q++});
+  Object.keys(state.days).forEach(d=>{if(now-new Date(d).getTime()<7*864e5)days++});
+  return{q,days};
+}
+function report(){
+  const w=weekStats();
+  return `تقرير علّمني الأسبوعي 📚\nالدولة: ${state.country} • الصف ${state.grade}\nأسئلة هذا الأسبوع: ${w.q}\nأيام المذاكرة: ${w.days}\nالنجوم: ${state.stars} ⭐\nأحسنت، استمر يا بطل!`;
+}
+function renderProgress(){
+  $("stQuestions").textContent=arNum(state.history.length);
+  $("stStars").textContent=arNum(state.stars);
+  let streak=0;const d=new Date();if(!state.days[d.toISOString().slice(0,10)])d.setDate(d.getDate()-1);
+  while(state.days[d.toISOString().slice(0,10)]){streak++;d.setDate(d.getDate()-1)}
+  $("stDays").textContent=arNum(streak);
+  $("reportText").innerText=report();
+}
+function shareReport(){if(state.pin&&prompt("اكتب الرقم السري لتقرير الأهل")!==state.pin){toast("الرقم السري غير صحيح");return}window.open("https://wa.me/?text="+encodeURIComponent(report()),"_blank")}
+function copyReport(){
+  if(state.pin&&prompt("اكتب الرقم السري لتقرير الأهل")!==state.pin){toast("الرقم السري غير صحيح");return}
+  if(navigator.clipboard)navigator.clipboard.writeText(report()).then(()=>toast("تم نسخ التقرير ✓"));
+  else toast("النسخ غير متاح في هذا الجهاز");
+}
+
+/* ---------- ترحيب وإعدادات واشتراكات واختبارات ---------- */
+function applySettings(){
+  const dark=state.theme==="dark"||(state.theme==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  document.body.classList.toggle("dark",!!dark);
+  document.documentElement.style.fontSize=(16*parseFloat(state.fontScale||1))+"px";
+  $("themeSel").value=state.theme;$("fontSel").value=state.fontScale;$("langSel").value=state.langStyle;
+  $("voiceOn").checked=!!state.voiceOn;$("voiceRate").value=state.voiceRate;
+  $("greeting").textContent=state.name?`أهلاً ${state.name}، إيش واجبك اليوم؟`:"إيش واجبك اليوم؟";
+  renderPlanStatus();
+}
+function setSetting(k,v){state[k]=v;save();applySettings();if(k==="langStyle")toast(v==="formal"?"أسلوب الشرح: فصيح":"أسلوب الشرح: مبسط")}
+function finishOnboard(){
+  state.name=$("obName").value.trim();state.country=$("obCountry").value;state.grade=$("obGrade").value;
+  state.subject=$("obSubject").value;state.onboarded=true;save();
+  $("onboard").classList.remove("on");fillSelects();setSubject(state.subject);applySettings();
+  toast(state.name?`أهلاً ${state.name} 👋`:"أهلاً بك في علّمني 👋");
+}
+function planText(){
+  if(Date.now()<state.premiumUntil)return "اشتراكك مفعّل حتى "+new Date(state.premiumUntil).toLocaleDateString("ar")+" ⭐";
+  if(state.trialStart&&Date.now()-state.trialStart<7*864e5)return "تجربتك المجانية شغالة، باقي "+arNum(Math.ceil(7-(Date.now()-state.trialStart)/864e5))+" أيام ⭐";
+  const left=Math.max(0,FREE_DAILY-(state.daily[todayKey()]||0));
+  return "الخطة المجانية: باقي لك "+arNum(left)+" أسئلة اليوم";
+}
+function renderPlanStatus(){$("planStatus").textContent=planText();const p2=$("planStatus2");if(p2)p2.textContent=planText()}
+function renderPlans(){
+  renderPlanStatus();
+  $("plansList").innerHTML=PLANS.map(pl=>`<div class="plan ${pl.hot?"hot":""}">
+    ${pl.hot?'<span class="badge">الأكثر اختياراً</span>':""}
+    <h2 style="margin-top:8px">${pl.name}</h2>
+    <div class="price">${pl.price} <small style="font-size:.95rem;color:var(--muted)">${pl.per}</small></div>
+    <ul>${pl.features.map(f=>"<li>"+f+"</li>").join("")}</ul>
+    ${pl.id==="free"?'<button class="ghost" onclick="toast(\'أنت على الخطة المجانية\')">خطتك الحالية</button>'
+      :`<button class="primary" onclick="subscribe('${pl.id}')">اشترك ${pl.name}</button>`}
+  </div>`).join("")+
+  (state.trialStart?"":'<button class="bigbtn" onclick="startTrial()">🎁 جرّب ٧ أيام مجاناً</button>');
+}
+function startTrial(){state.trialStart=Date.now();save();renderPlans();toast("بدأت تجربتك المجانية ٧ أيام ⭐")}
+function subscribe(id){
+  const pl=PLANS.find(x=>x.id===id);
+  const txt=`أهلاً، أشتي أشترك في تطبيق علّمني بخطة ${pl.name} (${pl.price} ${pl.per}). كيف أدفع وأستلم كود التفعيل؟`;
+  toast("الدفع الإلكتروني قريباً، الاشتراك الآن يدوي عبر واتساب");
+  window.open("https://wa.me/"+DEV_WHATSAPP+"?text="+encodeURIComponent(txt),"_blank");
+}
+function activateCode(){
+  const code=$("codeInput").value.trim().toUpperCase();
+  const days=ACTIVATION_CODES[code];
+  if(!days){toast("الكود غير صحيح، تأكد منه أو تواصل مع المطوّر");return}
+  state.premiumUntil=Math.max(Date.now(),state.premiumUntil)+days*864e5;state.plan="premium";save();
+  renderPlans();toast("تم تفعيل اشتراكك ⭐ أهلاً بك");
+}
+const QUIZZES={
+ math:[{q:"ما ناتج ٦ × ٧؟",o:[42,36,48],a:42},{q:"ما ناتج ٥٦ ÷ ٨؟",o:[7,6,8],a:7},{q:"إذا كان س + ٩ = ١٥، فما قيمة س؟",o:[6,5,7],a:6},{q:"ما ناتج ٢٥ + ٣٧؟",o:[62,52,72],a:62},{q:"ما ناتج ٩٠ - ٤٥؟",o:[45,55,35],a:45}],
+ arabic:[{q:"ما جمع كلمة «باب»؟",o:["أبواب","بابون","بابات"],a:"أبواب"},{q:"ما ضد كلمة «سعيد»؟",o:["حزين","فرحان","نشيط"],a:"حزين"},{q:"أي كلمة فعل؟",o:["كتبَ","كتاب","كاتب"],a:"كتبَ"},{q:"ما جمع كلمة «رجل»؟",o:["رجال","رجلون","أرجل"],a:"رجال"},{q:"أي جملة صحيحة؟",o:["ذهبَ الطالبُ إلى المدرسة","الطالبُ ذهبَ المدرسة إلى","إلى ذهبَ الطالبُ المدرسة"],a:"ذهبَ الطالبُ إلى المدرسة"}],
+ english:[{q:"What is the meaning of 'book'?",o:["كتاب","قلم","باب"],a:"كتاب"},{q:"أكمل: I ___ a student",o:["am","is","are"],a:"am"},{q:"What is the meaning of 'water'?",o:["ماء","نار","هواء"],a:"ماء"},{q:"أكمل: She ___ my friend",o:["is","am","are"],a:"is"},{q:"What is the meaning of 'happy'?",o:["سعيد","حزين","تعبان"],a:"سعيد"}]
+};
+let quiz=null,quizIdx=0,quizScore=0;
+function startQuiz(){quiz=QUIZZES[state.subject];quizIdx=0;quizScore=0;show("quiz");renderQuiz()}
+function renderQuiz(){
+  const item=quiz[quizIdx];
+  $("quizBar").style.width=((quizIdx+1)/quiz.length*100)+"%";
+  $("quizQ").textContent=`سؤال ${arNum(quizIdx+1)} من ${arNum(quiz.length)}: ${item.q}`;
+  $("quizFeedback").textContent="";
+  $("quizChoices").innerHTML=item.o.map(o=>`<button class="choice" onclick="answerQuiz(this,'${String(o).replace(/'/g,"\\'")}')">${esc(typeof o==="number"?arNum(o):o)}</button>`).join("");
+  $("quizNext").textContent=quizIdx===quiz.length-1?"شوف النتيجة":"التالي ←";
+}
+function answerQuiz(btn,val){
+  const item=quiz[quizIdx];const right=String(item.a)===String(val);
+  btn.classList.add(right?"right":"wrong");
+  if(right){quizScore++;$("quizFeedback").textContent="أحسنت! إجابة صحيحة ⭐"}
+  else $("quizFeedback").textContent="الصحيحة: "+(typeof item.a==="number"?arNum(item.a):item.a);
+  [...$("quizChoices").children].forEach(b=>b.disabled=true);
+}
+function nextQuiz(){
+  if(quizIdx<quiz.length-1){quizIdx++;renderQuiz();return}
+  state.stars+=quizScore;const t=todayKey();state.days[t]=(state.days[t]||0)+1;save();
+  $("quizQ").innerHTML=`نتيجتك: ${arNum(quizScore)} من ${arNum(quiz.length)}<div class="stars">${"⭐".repeat(quizScore)}</div>`;
+  $("quizChoices").innerHTML="";$("quizFeedback").textContent=quizScore>=4?"ممتاز يا بطل! 🏆":quizScore>=3?"جيد، واصل التدريب 💪":"لا بأس، جرّب مرة ثانية وبتتحسن 🌱";
+  $("quizNext").textContent="ارجع للرئيسية";$("quizNext").onclick=()=>{goHome();$("quizNext").onclick=nextQuiz};
+}
+function localNotifs(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications}
+async function scheduleReminder(){
+  const LN=localNotifs();
+  if(!LN){$("remindStatus").textContent="التذكيرات تعمل بعد تثبيت التطبيق كـ APK، وليست متاحة في المتصفح.";return}
+  try{
+    const perm=await LN.requestPermissions();
+    if(perm.display!=="granted"){$("remindStatus").textContent="لم يُسمح بالإشعارات، فعّلها من إعدادات الجوال.";return}
+    const [h,m]=$("remindTime").value.split(":").map(Number);
+    await LN.cancel({notifications:[{id:7001}]});
+    await LN.schedule({notifications:[{id:7001,title:"علّمني 📚",body:"وقت المذاكرة! اسأل سؤال واجبك اليوم.",schedule:{on:{hour:h,minute:m},repeats:true,allowWhileIdle:true}}]});
+    $("remindStatus").textContent="تم تفعيل تذكير يومي الساعة "+$("remindTime").value+" ✓";
+  }catch(e){$("remindStatus").textContent="تعذر تفعيل التذكير: "+e.message}
+}
+async function testReminder(){
+  const LN=localNotifs();
+  if(!LN){toast("الاختبار يعمل بعد تثبيت التطبيق كـ APK");return}
+  try{await LN.requestPermissions();
+    await LN.schedule({notifications:[{id:7002,title:"علّمني 📚",body:"هذا إشعار اختبار، التذكيرات شغالة ✓",schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});
+    toast("بيصلك إشعار اختبار بعد ٥ ثواني");
+  }catch(e){toast("تعذر الاختبار: "+e.message)}
+}
+function exportBackup(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="allimni-backup.json";a.click();
+  toast("نزّلت نسختك الاحتياطية ✓");
+}
+function importBackup(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const data=JSON.parse(r.result);state=Object.assign(state,data);save();fillSelects();setSubject(state.subject);applySettings();toast("استعدنا نسختك الاحتياطية ✓")}catch(e){toast("الملف غير صالح")}};
+  r.readAsText(f);
+}
+function resetProgress(){
+  if(!confirm("متأكد؟ بينحذف تقدمك ونجومك وسجلّك نهائياً."))return;
+  state.stars=0;state.history=[];state.days={};state.daily={};state.favorites=[];save();
+  applySettings();toast("صفّرنا تقدمك، بداية جديدة 🌱");
+}
+function shareApp(){
+  const txt="جرّب تطبيق علّمني 📚 مدرّسك الذكي بالعربي: صوّر سؤال الواجب ويشرحه لك خطوة بخطوة بالصوت والنص.";
+  if(navigator.share)navigator.share({title:"علّمني",text:txt}).catch(()=>{});
+  else window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
+}
+function rateApp(){toast("التقييم بيفتح عند نشر التطبيق في المتجر ⭐ رأيك يهمنا، ابعثه واتساب للمطوّر")}
+function contactDev(){window.open("https://wa.me/"+DEV_WHATSAPP+"?text="+encodeURIComponent("أهلاً، عندي سؤال عن تطبيق علّمني"),"_blank")}
+
+fillSelects();setSubject(state.subject||"math");applySettings();
+$("obCountry").innerHTML=COUNTRIES.map(c=>`<option ${c===state.country?"selected":""}>${c}</option>`).join("");
+$("obGrade").innerHTML=Array.from({length:12},(_,i)=>i+1).map(g=>`<option value="${g}" ${String(g)===String(state.grade)?"selected":""}>الصف ${g}</option>`).join("");
+setTimeout(()=>{const sp=$("splash");sp.style.opacity="0";setTimeout(()=>sp.remove(),450);
+  if(!state.onboarded)$("onboard").classList.add("on")},1100);
+</script>
+</body>
+</html>
